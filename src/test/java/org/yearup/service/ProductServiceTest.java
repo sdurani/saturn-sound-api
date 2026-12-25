@@ -11,6 +11,7 @@ import org.yearup.repository.ProductRepository;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 import static org.mockito.Mockito.when;
 
@@ -140,5 +141,33 @@ class ProductServiceTest
     {
         return new Product(id, name, new BigDecimal(price), 1,
                 "", subCategory, 10, featured, "");
+    }
+
+    @Test
+    void update_shouldSaveAllEditableFieldsAndKeepTheOriginalId()
+    {
+        // arrange
+        int productId = 1;
+        Product existing = new Product(productId, "Original LP", new BigDecimal("29.99"),
+                1, "Original pressing", "Rock", 50, true, "original.jpg");
+        Product changes = new Product(99, "Updated CD", new BigDecimal("19.99"),
+                2, "Remastered edition", "Jazz", 100, false, "updated.jpg");
+
+        when(productRepository.findById(productId)).thenReturn(Optional.of(existing));
+        when(productRepository.save(existing)).thenReturn(existing);
+
+        // act
+        Product actual = productService.update(productId, changes);
+
+        // assert
+        assertEquals(100, actual.getStock());
+        assertEquals(productId, actual.getProductId());
+        assertEquals(changes.getName(), actual.getName());
+        assertEquals(changes.getPrice(), actual.getPrice());
+        assertEquals(changes.getCategoryId(), actual.getCategoryId());
+        assertEquals(changes.getDescription(), actual.getDescription());
+        assertEquals(changes.getSubCategory(), actual.getSubCategory());
+        assertEquals(changes.isFeatured(), actual.isFeatured());
+        assertEquals(changes.getImageUrl(), actual.getImageUrl());
     }
 }
