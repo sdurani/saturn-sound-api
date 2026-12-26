@@ -550,8 +550,8 @@ paths:
   /categories:
     get:
       tags: [Categories]
-      summary: Get all categories (@todo)
-      description: Returns all product categories. @todo - CategoriesController.getAll() stub exists but is not implemented. The controller is also missing @RestController, @RequestMapping, and @CrossOrigin annotations.
+      summary: Get all categories
+      description: Returns all product categories.
       operationId: getAllCategories
       security: []
       responses:
@@ -566,8 +566,8 @@ paths:
 
     post:
       tags: [Categories]
-      summary: Add category - Admin only (@todo)
-      description: Create a new category. Requires ROLE_ADMIN. @todo - CategoriesController.addCategory() stub exists but is not implemented.
+      summary: Add category - Admin only
+      description: Create a new category. Requires ROLE_ADMIN.
       operationId: addCategory
       security:
         - bearerAuth: []
@@ -578,7 +578,7 @@ paths:
             schema:
               $ref: '#/components/schemas/Category'
       responses:
-        '200':
+        '201':
           description: Category created
           content:
             application/json:
@@ -592,8 +592,8 @@ paths:
   /categories/{id}:
     get:
       tags: [Categories]
-      summary: Get category by ID (@todo)
-      description: Returns a single category by ID. @todo - CategoriesController.getById() stub exists but is not implemented.
+      summary: Get category by ID
+      description: Returns a single category by ID.
       operationId: getCategoryById
       security: []
       parameters:
@@ -615,8 +615,8 @@ paths:
 
     put:
       tags: [Categories]
-      summary: Update category - Admin only (@todo)
-      description: Update a category by ID. Requires ROLE_ADMIN. @todo - CategoriesController.updateCategory() stub exists but is not implemented.
+      summary: Update category - Admin only
+      description: Update a category by ID. Requires ROLE_ADMIN.
       operationId: updateCategory
       security:
         - bearerAuth: []
@@ -635,6 +635,10 @@ paths:
       responses:
         '200':
           description: Category updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
         '401':
           description: Missing or invalid token
         '403':
@@ -644,8 +648,8 @@ paths:
 
     delete:
       tags: [Categories]
-      summary: Delete category - Admin only (@todo)
-      description: Delete a category by ID. Requires ROLE_ADMIN. @todo - CategoriesController.deleteCategory() stub exists but is not implemented.
+      summary: Delete category - Admin only
+      description: Delete a category by ID. Requires ROLE_ADMIN.
       operationId: deleteCategory
       security:
         - bearerAuth: []
@@ -656,7 +660,7 @@ paths:
           schema:
             type: integer
       responses:
-        '200':
+        '204':
           description: Category deleted
         '401':
           description: Missing or invalid token
@@ -664,12 +668,14 @@ paths:
           description: Forbidden - ROLE_ADMIN required
         '404':
           description: Category not found
+        '409':
+          description: Category still contains products
 
   /categories/{categoryId}/products:
     get:
       tags: [Categories]
-      summary: Get products in a category (@todo)
-      description: Returns all products belonging to the given category. @todo - CategoriesController.getProductsById() stub exists but is not implemented.
+      summary: Get products in a category
+      description: Returns all products in the category. Returns an empty array when the category has no products.
       operationId: getProductsByCategory
       security: []
       parameters:
