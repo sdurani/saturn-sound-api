@@ -173,4 +173,50 @@ class ShoppingCartServiceTest
         assertTrue(actual.getItems().isEmpty());
         assertEquals(BigDecimal.ZERO, actual.getTotal());
     }
+
+    @Test
+    void updateQuantity_whenItemExists_shouldReplaceQuantityAndRecalculateTotal()
+    {
+        // arrange
+        int userId = 3;
+        int productId = 8;
+        CartItem row = new CartItem();
+        row.setUserId(userId);
+        row.setProductId(productId);
+        row.setQuantity(2);
+
+        Product product = new Product(productId, "Demo LP", new BigDecimal("12.50"),
+                1, "", "Rock", 10, false, "");
+
+        when(shoppingCartRepository.findByUserIdAndProductId(userId, productId))
+                .thenReturn(row);
+        when(shoppingCartRepository.findByUserId(userId)).thenReturn(List.of(row));
+        when(productService.getById(productId)).thenReturn(product);
+
+        // act
+        ShoppingCart actual = shoppingCartService.updateQuantity(userId, productId, 5);
+
+        // assert
+        verify(shoppingCartRepository).save(row);
+        assertEquals(5, row.getQuantity());
+        assertEquals(5, actual.get(productId).getQuantity());
+        assertEquals(new BigDecimal("62.50"), actual.getTotal());
+    }
+
+    @Test
+    void updateQuantity_whenItemIsMissingFromUsersCart_shouldSkipSave()
+    {
+        // arrange
+        int userId = 3;
+        int productId = 8;
+        when(shoppingCartRepository.findByUserIdAndProductId(userId, productId))
+                .thenReturn(null);
+
+        // act
+        ShoppingCart actual = shoppingCartService.updateQuantity(userId, productId, 5);
+
+        // assert
+        assertNull(actual);
+        verify(shoppingCartRepository, never()).save(any(CartItem.class));
+    }
 }
