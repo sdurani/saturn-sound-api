@@ -1,8 +1,14 @@
 package org.yearup.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.yearup.models.CartItem;
+import org.yearup.models.Product;
 import org.yearup.models.ShoppingCart;
+import org.yearup.models.ShoppingCartItem;
 import org.yearup.repository.ShoppingCartRepository;
+
+import java.util.List;
 
 @Service
 public class ShoppingCartService
@@ -19,9 +25,51 @@ public class ShoppingCartService
 
     public ShoppingCart getByUserId(int userId)
     {
-        // load the user's cart rows, look up each product, and build the ShoppingCart
-        return null;
+        // load the user's cart rows
+        ShoppingCart cart = new ShoppingCart();
+        List<CartItem> cartRows = shoppingCartRepository.findByUserId(userId);
+
+        // look up each product and build the ShoppingCart
+        for (CartItem row : cartRows)
+        {
+            Product product = productService.getById(row.getProductId());
+
+            ShoppingCartItem item = new ShoppingCartItem();
+            item.setProduct(product);
+            item.setQuantity(row.getQuantity());
+            cart.add(item);
+        }
+
+        return cart;
     }
 
-    // add additional methods here
+    @Transactional
+    public ShoppingCart addProduct(int userId, int productId)
+    {
+        if (productService.getById(productId) == null) {
+            return null;
+        }
+
+        CartItem row = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
+
+        if (row == null) {
+            row = new CartItem();
+            row.setUserId(userId);
+            row.setProductId(productId);
+            row.setQuantity(1);
+        }
+        else {
+            row.setQuantity(row.getQuantity() + 1);
+        }
+
+        shoppingCartRepository.save(row);
+        return getByUserId(userId);
+    }
+
+    @Transactional
+    public ShoppingCart clearCart(int userId)
+    {
+        shoppingCartRepository.deleteByUserId(userId);
+        return new ShoppingCart();
+    }
 }

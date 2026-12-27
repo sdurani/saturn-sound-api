@@ -1,5 +1,10 @@
 package org.yearup.controllers;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import org.yearup.models.ShoppingCart;
 import org.yearup.models.User;
 import org.yearup.service.ShoppingCartService;
@@ -7,32 +12,43 @@ import org.yearup.service.UserService;
 
 import java.security.Principal;
 
-// convert this class to a REST controller
-// only logged in users should have access to these actions
+@RestController
+@RequestMapping("cart")
+@CrossOrigin
 public class ShoppingCartController
 {
-    // a shopping cart controller depends on the service layer
     private ShoppingCartService shoppingCartService;
     private UserService userService;
 
-
-
-    // each method in this controller requires a Principal object as a parameter
-    public ShoppingCart getCart(Principal principal)
+    public ShoppingCartController(ShoppingCartService shoppingCartService, UserService userService)
     {
-        // get the currently logged in username
-        String userName = principal.getName();
-        // find database user by username
-        User user = userService.getByUserName(userName);
-        int userId = user.getId();
-
-        // use the shoppingCartService to get all items in the cart and return the cart
-        return null;
+        this.shoppingCartService = shoppingCartService;
+        this.userService = userService;
     }
 
-    // add a POST method to add a product to the cart - the url should be
-    // https://localhost:8080/cart/products/15  (15 is the productId to be added)
-    // return the updated cart with status 201 Created
+    @GetMapping
+    @PreAuthorize("isAuthenticated()")
+    public ShoppingCart getCart(Principal principal)
+    {
+        int userId = getCurrentUserId(principal);
+        ShoppingCart cart = shoppingCartService.getByUserId(userId);
+
+        return cart;
+    }
+
+    @PostMapping("products/{productId}")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ShoppingCart> addProduct(@PathVariable int productId, Principal principal)
+    {
+        int userId = getCurrentUserId(principal);
+        ShoppingCart cart = shoppingCartService.addProduct(userId, productId);
+
+        if (cart == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(cart);
+    }
 
 
     // add a PUT method to update an existing product in the cart - the url should be
@@ -42,5 +58,26 @@ public class ShoppingCartController
 
     // add a DELETE method to clear all products from the current users cart
     // https://localhost:8080/cart  - return the (now empty) cart so the front end can refresh it (200 OK)
+    @DeleteMapping
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ShoppingCart> clearCart(Principal principal)
+    {
+        int userId = getCurrentUserId(principal);
+        ShoppingCart cart = shoppingCartService.clearCart(userId);
+
+        return ResponseEntity.ok(cart);
+    }
+
+    // HELPER METHODS
+    private int getCurrentUserId(Principal principal)
+    {
+        User user = userService.getByUserName(principal.getName());
+
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+
+        return user.getId();
+    }
 
 }
