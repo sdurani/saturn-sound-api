@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class ShoppingCartServiceTest
@@ -80,5 +80,82 @@ class ShoppingCartServiceTest
         // assert
         assertTrue(actual.getItems().isEmpty());
         assertEquals(BigDecimal.ZERO, actual.getTotal());
+    }
+
+    @Test
+    void addProduct_whenProductIsNewToCart_shouldSaveQuantityOne()
+    {
+        // arrange
+        int userId = 3;
+        int productId = 8;
+        Product product = new Product(productId, "Demo LP", new BigDecimal("12.50"),
+                1, "", "Rock", 10, false, "");
+
+        CartItem savedRow = new CartItem();
+        savedRow.setUserId(userId);
+        savedRow.setProductId(productId);
+        savedRow.setQuantity(1);
+
+        when(productService.getById(productId)).thenReturn(product);
+        when(shoppingCartRepository.findByUserIdAndProductId(userId, productId))
+                .thenReturn(null);
+        when(shoppingCartRepository.findByUserId(userId)).thenReturn(List.of(savedRow));
+
+        // act
+        ShoppingCart actual = shoppingCartService.addProduct(userId, productId);
+
+        // assert
+        verify(shoppingCartRepository).save(argThat(row ->
+                row.getUserId() == userId
+                        && row.getProductId() == productId
+                        && row.getQuantity() == 1));
+        assertEquals(1, actual.getItems().size());
+        assertEquals(product, actual.get(productId).getProduct());
+        assertEquals(1, actual.get(productId).getQuantity());
+        assertEquals(new BigDecimal("12.50"), actual.getTotal());
+    }
+
+    @Test
+    void addProduct_whenProductIsAlreadyInCart_shouldIncreaseItsQuantity()
+    {
+        // arrange
+        int userId = 3;
+        int productId = 8;
+        Product product = new Product(productId, "Demo LP", new BigDecimal("12.50"),
+                1, "", "Rock", 10, false, "");
+
+        CartItem existingRow = new CartItem();
+        existingRow.setUserId(userId);
+        existingRow.setProductId(productId);
+        existingRow.setQuantity(2);
+
+        when(productService.getById(productId)).thenReturn(product);
+        when(shoppingCartRepository.findByUserIdAndProductId(userId, productId))
+                .thenReturn(existingRow);
+        when(shoppingCartRepository.findByUserId(userId)).thenReturn(List.of(existingRow));
+
+        // act
+        ShoppingCart actual = shoppingCartService.addProduct(userId, productId);
+
+        // assert
+        verify(shoppingCartRepository).save(existingRow);
+        assertEquals(3, existingRow.getQuantity());
+        assertEquals(1, actual.getItems().size());
+        assertEquals(3, actual.get(productId).getQuantity());
+        assertEquals(new BigDecimal("37.50"), actual.getTotal());
+    }
+
+    @Test
+    void addProduct_whenProductIsMissing_shouldLeaveCartUntouched()
+    {
+        // arrange
+        when(productService.getById(9999)).thenReturn(null);
+
+        // act
+        ShoppingCart actual = shoppingCartService.addProduct(3, 9999);
+
+        // assert
+        assertNull(actual);
+        verifyNoInteractions(shoppingCartRepository);
     }
 }
