@@ -702,8 +702,8 @@ paths:
   /cart:
     get:
       tags: [Shopping Cart]
-      summary: Get current user's cart (@todo)
-      description: Returns the full shopping cart for the logged-in user, including all items and the computed total. @todo - ShoppingCartController.getCart() stub exists but is not implemented. Controller is also missing @RestController, @RequestMapping, and @CrossOrigin annotations.
+      summary: Get current user's cart
+      description: Returns the full shopping cart for the logged-in user, including all items and the computed total.
       operationId: getCart
       security:
         - bearerAuth: []
@@ -719,22 +719,26 @@ paths:
 
     delete:
       tags: [Shopping Cart]
-      summary: Clear cart (@todo)
-      description: Deletes all items from the current user's cart. @todo - ShoppingCartController clear cart method is not yet implemented.
+      summary: Clear cart
+      description: Deletes all items from the current user's cart and returns the empty cart.
       operationId: clearCart
       security:
         - bearerAuth: []
       responses:
         '200':
           description: Cart cleared
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShoppingCart'
         '401':
           description: Unauthorized - must be logged in
 
   /cart/products/{productId}:
     post:
       tags: [Shopping Cart]
-      summary: Add product to cart (@todo)
-      description: Adds a product to the cart with quantity 1. If the product is already in the cart, increments the quantity by 1. No request body needed - the product ID is in the URL. @todo - ShoppingCartController add-product method is not yet implemented.
+      summary: Add product to cart
+      description: Adds a product to the cart with quantity 1. If the product is already in the cart, increments the quantity by 1. Returns the full updated cart. The product ID is in the URL, and the request has no body.
       operationId: addProductToCart
       security:
         - bearerAuth: []
@@ -747,12 +751,12 @@ paths:
             type: integer
           example: 15
       responses:
-        '200':
+        '201':
           description: Product added or quantity incremented
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ShoppingCartItem'
+                $ref: '#/components/schemas/ShoppingCart'
         '401':
           description: Unauthorized - must be logged in
         '404':
