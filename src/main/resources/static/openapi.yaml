@@ -804,14 +804,14 @@ paths:
   /profile:
     get:
       tags: [Profile]
-      summary: Get current user's profile (@todo)
-      description: Returns the profile for the currently logged-in user. @todo - ProfileController is not yet implemented.
+      summary: Get current user's profile
+      description: Returns the profile for the signed-in user.
       operationId: getProfile
       security:
         - bearerAuth: []
       responses:
         '200':
-          description: User profile
+          description: The saved profile, or an empty body if no profile record exists
           content:
             application/json:
               schema:
@@ -821,8 +821,8 @@ paths:
 
     put:
       tags: [Profile]
-      summary: Update current user's profile (@todo)
-      description: Updates the profile for the currently logged-in user. @todo - ProfileController is not yet implemented.
+      summary: Update current user's profile
+      description: Updates the signed-in user's profile and returns the saved profile. Any userId in the request body is ignored.
       operationId: updateProfile
       security:
         - bearerAuth: []
@@ -841,6 +841,8 @@ paths:
                 $ref: '#/components/schemas/Profile'
         '401':
           description: Unauthorized - must be logged in
+        '404':
+          description: The signed-in user's profile was not found
 
   # ========== ORDERS ==========
 
