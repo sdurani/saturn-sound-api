@@ -31,7 +31,9 @@ public class ShoppingCartController
     public ShoppingCart getCart(Principal principal)
     {
         int userId = getCurrentUserId(principal);
-        return shoppingCartService.getByUserId(userId);
+        ShoppingCart cart = shoppingCartService.getByUserId(userId);
+
+        return cart;
     }
 
     @PostMapping("products/{productId}")
@@ -56,6 +58,15 @@ public class ShoppingCartController
 
     // add a DELETE method to clear all products from the current users cart
     // https://localhost:8080/cart  - return the (now empty) cart so the front end can refresh it (200 OK)
+    @DeleteMapping
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ShoppingCart> clearCart(Principal principal)
+    {
+        int userId = getCurrentUserId(principal);
+        ShoppingCart cart = shoppingCartService.clearCart(userId);
+
+        return ResponseEntity.ok(cart);
+    }
 
     // HELPER METHODS
     private int getCurrentUserId(Principal principal)

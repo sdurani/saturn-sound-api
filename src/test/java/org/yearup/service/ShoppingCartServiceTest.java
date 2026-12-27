@@ -158,4 +158,19 @@ class ShoppingCartServiceTest
         assertNull(actual);
         verifyNoInteractions(shoppingCartRepository);
     }
+
+    @Test
+    void clearCart_shouldDeleteTheUsersItemsAndReturnAnEmptyCart()
+    {
+        // arrange
+        int userId = 3;
+
+        // act
+        ShoppingCart actual = shoppingCartService.clearCart(userId);
+
+        // assert
+        verify(shoppingCartRepository).deleteByUserId(userId);
+        assertTrue(actual.getItems().isEmpty());
+        assertEquals(BigDecimal.ZERO, actual.getTotal());
+    }
 }
