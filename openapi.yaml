@@ -764,8 +764,8 @@ paths:
 
     put:
       tags: [Shopping Cart]
-      summary: Update cart item quantity (@todo)
-      description: Sets a new quantity for a product already in the cart. The product must already be in the cart. @todo - ShoppingCartController update-item method is not yet implemented.
+      summary: Update cart item quantity
+      description: Replaces the quantity of a product already in the signed-in user's cart and returns the full updated cart.
       operationId: updateCartItem
       security:
         - bearerAuth: []
@@ -787,15 +787,17 @@ paths:
               quantity: 3
       responses:
         '200':
-          description: Cart item updated
+          description: The full cart with the updated quantity and recalculated totals
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ShoppingCartItem'
+                $ref: '#/components/schemas/ShoppingCart'
+        '400':
+          description: Missing request body or invalid quantity. Quantity must be a positive integer.
         '401':
           description: Unauthorized - must be logged in
         '404':
-          description: Product not in cart
+          description: Product not in the signed-in user's cart
 
   # ========== PROFILE ==========
 

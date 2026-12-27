@@ -11,6 +11,7 @@ import org.yearup.service.ShoppingCartService;
 import org.yearup.service.UserService;
 
 import java.security.Principal;
+import java.util.Map;
 
 @RestController
 @RequestMapping("cart")
@@ -54,10 +55,29 @@ public class ShoppingCartController
     // add a PUT method to update an existing product in the cart - the url should be
     // https://localhost:8080/cart/products/15  (15 is the productId to be updated)
     // the BODY should be a ShoppingCartItem - quantity is the only value that will be updated; return the cart (200 OK)
+    @PutMapping("products/{productId}")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ShoppingCart> updateProductQuantity(
+            @PathVariable int productId, @RequestBody Map<String, Object> request,
+            Principal principal)
+    {
+        int userId = getCurrentUserId(principal);
+        Object requestedQuantity = request.get("quantity");
 
+        if (!(requestedQuantity instanceof Integer quantity) || quantity <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Quantity must be a positive integer");
+        }
 
-    // add a DELETE method to clear all products from the current users cart
-    // https://localhost:8080/cart  - return the (now empty) cart so the front end can refresh it (200 OK)
+        ShoppingCart cart = shoppingCartService.updateQuantity(userId, productId, quantity);
+
+        if (cart == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+
+        return ResponseEntity.ok(cart);
+    }
+
     @DeleteMapping
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ShoppingCart> clearCart(Principal principal)
