@@ -189,6 +189,47 @@ VALUES  ('Audio-Technica AT-LP120XUSB Turntable', 379.99, 3, 'Professional direc
         ('Audio-Technica AT-LP120XUSB Turntable', 379.99, 3, 'High-end turntable for professional DJs.', 'turntable.jpg', 15, 0, 'Silver'),
         ('Vinyl Record Storage Crate', 29.99, 3, 'Classic wooden crate for LP storage.', 'record-crate.jpg', 50, 1, 'Brown');
 
+-- extra catalog additions
+INSERT INTO products (name, price, category_id, description, image_url, stock, featured, subcategory)
+VALUES  ('SZA - SOS Vinyl', 35.99, 1, 'A double LP that moves from R&B ballads to pop and hip-hop, including Good Days.',
+            'no-image.jpg', 22, 1, 'R&B'),
+        ('SZA - Ctrl Vinyl', 32.99, 1, 'Intimate vocals and understated production give this R&B album room to breathe.',
+            'no-image.jpg', 16, 0, 'R&B'),
+        ('Summer Walker - Over It Vinyl', 28.99, 1, 'Late-night R&B with soft guitar, spare beats, and candid songwriting.',
+            'no-image.jpg', 15, 1, 'R&B'),
+        ('Faye Webster - Atlanta Millionaires Club Vinyl', 27.99, 1, 'Laid-back indie pop with pedal steel and a touch of soul.',
+            'no-image.jpg', 12, 0, 'Indie Pop'),
+        ('Drake - Take Care Vinyl', 34.99, 1, 'A double LP built around moody rap, slow R&B, and guest features.',
+            'no-image.jpg', 18, 1, 'Hip-Hop'),
+        ('The Smashing Pumpkins - Siamese Dream Vinyl', 49.99, 1, 'A double LP of layered guitars, heavy riffs, and quieter acoustic passages.',
+            'no-image.jpg', 8, 0, 'Alternative Rock'),
+        ('Lana Del Rey - Born to Die Vinyl', 29.99, 1, 'Orchestral pop and hip-hop drums give this record its cinematic sound.',
+            'no-image.jpg', 20, 1, 'Alternative Pop'),
+        ('Tyler, the Creator - Flower Boy Vinyl', 32.99, 1, 'Soulful chords and bright arrangements frame a more reflective rap record.',
+            'no-image.jpg', 17, 1, 'Hip-Hop'),
+        ('Tyler, the Creator - Call Me If You Get Lost Vinyl', 29.99, 1,
+            'A double LP with brisk verses, soul samples, and DJ Drama''s mixtape-style hosting.',
+            'no-image.jpg', 14, 0, 'Hip-Hop'),
+        ('Clairo - Charm Vinyl', 34.99, 1, 'Warm keys and soft grooves give these indie pop songs a live-band feel.',
+            'no-image.jpg', 19, 1, 'Indie Pop'),
+        ('The Neighbourhood - I Love You. Vinyl', 39.99, 1,
+            'A double LP of atmospheric alternative rock, including Sweater Weather.',
+            'no-image.jpg', 13, 0, 'Alternative Rock'),
+        ('The Marías - Superclean Vol. I & II Vinyl', 29.99, 1,
+            'Both Superclean EPs on one LP, with hazy guitars and vocals in English and Spanish.',
+            'no-image.jpg', 17, 1, 'Indie Pop'),
+        ('Laufey - Bewitched Vinyl', 29.99, 1, 'Jazz-pop with strings, bossa nova rhythms, and intimate vocals.',
+            'no-image.jpg', 16, 1, 'Jazz'),
+        ('Clairo - Immunity Vinyl', 29.99, 1,
+            'Clairo''s debut pairs intimate vocals with soft guitars and understated beats.',
+            'no-image.jpg', 13, 0, 'Indie Pop'),
+        ('PinkPantheress - Heaven Knows Vinyl', 27.99, 1,
+            'Light vocals over quick garage rhythms and glossy dance-pop production.',
+            'no-image.jpg', 14, 0, 'Dance Pop'),
+        ('Nicki Minaj - Pink Friday Vinyl (2LP)', 36.99, 1,
+            'The 10th-anniversary double LP of her debut, spanning punchy rap and melodic pop.',
+            'no-image.jpg', 12, 1, 'Hip-Hop');
+
 -- add shopping cart items
 INSERT INTO shopping_cart (user_id, product_id, quantity)
 VALUES  (3, 8, 1),
