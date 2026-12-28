@@ -91,7 +91,8 @@ public class ShoppingCartController
     // HELPER METHODS
     private int getCurrentUserId(Principal principal)
     {
-        User user = userService.getByUserName(principal.getName());
+        String userName = principal.getName();
+        User user = userService.getByUserName(userName);
 
         if (user == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);

@@ -23,13 +23,43 @@ public class ShoppingCartService
         this.productService = productService;
     }
 
+    // PREVIOUS METHOD BEFORE CHECKOUT FEATURE
+//    public ShoppingCart getByUserId(int userId)
+//    {
+//        // load the user's cart rows
+//        ShoppingCart cart = new ShoppingCart();
+//        List<CartItem> cartRows = shoppingCartRepository.findByUserId(userId);
+//
+//        // look up each product and build the ShoppingCart
+//        for (CartItem row : cartRows)
+//        {
+//            Product product = productService.getById(row.getProductId());
+//
+//            ShoppingCartItem item = new ShoppingCartItem();
+//            item.setProduct(product);
+//            item.setQuantity(row.getQuantity());
+//            cart.add(item);
+//        }
+//
+//        return cart;
+//    }
+
     public ShoppingCart getByUserId(int userId)
     {
-        // load the user's cart rows
-        ShoppingCart cart = new ShoppingCart();
         List<CartItem> cartRows = shoppingCartRepository.findByUserId(userId);
+        return buildCart(cartRows);
+    }
 
-        // look up each product and build the ShoppingCart
+    public ShoppingCart getForCheckout(int userId)
+    {
+        List<CartItem> cartRows = shoppingCartRepository.findByUserIdForCheckout(userId);
+        return buildCart(cartRows);
+    }
+
+    private ShoppingCart buildCart(List<CartItem> cartRows)
+    {
+        ShoppingCart cart = new ShoppingCart();
+
         for (CartItem row : cartRows)
         {
             Product product = productService.getById(row.getProductId());
