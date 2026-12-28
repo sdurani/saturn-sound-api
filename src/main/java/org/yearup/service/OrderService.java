@@ -1,0 +1,71 @@
+package org.yearup.service;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.yearup.models.*;
+import org.yearup.repository.OrderLineItemRepository;
+import org.yearup.repository.OrderRepository;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+@Service
+public class OrderService
+{
+    private final OrderRepository orderRepository;
+    private final OrderLineItemRepository orderLineItemRepository;
+    private final ShoppingCartService shoppingCartService;
+    private final ProfileService profileService;
+
+    public OrderService(OrderRepository orderRepository,
+                        OrderLineItemRepository orderLineItemRepository,
+                        ShoppingCartService shoppingCartService,
+                        ProfileService profileService)
+    {
+        this.orderRepository = orderRepository;
+        this.orderLineItemRepository = orderLineItemRepository;
+        this.shoppingCartService = shoppingCartService;
+        this.profileService = profileService;
+    }
+
+    @Transactional
+    public Order checkout(int userId)
+    {
+        ShoppingCart cart = shoppingCartService.getForCheckout(userId);
+
+        if (cart.getItems().isEmpty()) {
+            throw new IllegalStateException("Cart is empty");
+        }
+
+        Profile profile = profileService.getByUserId(userId);
+
+        if (profile == null) {
+            throw new IllegalStateException("A profile is required for checkout");
+        }
+
+        LocalDateTime orderDate = LocalDateTime.now();
+        Order order = new Order(
+                userId,
+                orderDate,
+                profile.getAddress(),
+                profile.getCity(),
+                profile.getState(),
+                profile.getZip(),
+                BigDecimal.ZERO);
+        Order savedOrder = orderRepository.save(order);
+
+        for (ShoppingCartItem cartItem : cart.getItems().values())
+        {
+            Product product = cartItem.getProduct();
+            OrderLineItem line = new OrderLineItem(savedOrder.getOrderId(),
+                    product.getProductId(), product.getPrice(),
+                    cartItem.getQuantity(), cartItem.getDiscountPercent());
+            orderLineItemRepository.save(line);
+        }
+
+        // Clear the cart only after its items have been saved as order lines
+        shoppingCartService.clearCart(userId);
+
+        return savedOrder;
+    }
+}
