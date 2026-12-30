@@ -11,7 +11,7 @@ import java.util.Optional;
 public class DiscountService
 {
     private static final Discount STUDENT_DISCOUNT =
-            new Discount("REMSEYTHAGOAT", "YearUp student discount", new BigDecimal("0.15"));
+            new Discount("REMSEYTHAGOAT", "YearUp Student Discount", new BigDecimal("0.15"));
 
     // Capital letters and extra spaces do not matter
     public Optional<Discount> findByCode(String code)

@@ -307,7 +307,7 @@ components:
         discountName:
           type: string
           nullable: true
-          example: "YearUp student discount"
+          example: "YearUp Student Discount"
         discountRate:
           type: number
           nullable: true
