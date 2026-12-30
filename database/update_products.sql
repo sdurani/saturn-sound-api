@@ -46,3 +46,88 @@ UPDATE products SET description = 'The band''s 1992 debut, with Plush and Creep.
 UPDATE products SET description = 'A dark, heavy 1992 album, with Rooster and Would?' WHERE name IN ('Alice in Chains - Dirt CD');
 UPDATE products SET description = 'A 1992 debut mixing ska, punk and reggae.' WHERE name IN ('Sublime - 40oz. to Freedom CD');
 UPDATE products SET description = 'Fast, catchy pop punk from 1999, with All the Small Things and What''s My Age Again?' WHERE name IN ('Blink-182 - Enema of the State CD');
+
+-- More albums. Ones already in the database are skipped.
+DROP TEMPORARY TABLE IF EXISTS new_albums;
+CREATE TEMPORARY TABLE new_albums (
+    position INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100), price DECIMAL(10, 2), description TEXT,
+    image_url VARCHAR(200), stock INT, subcategory VARCHAR(20)
+);
+INSERT INTO new_albums (name, price, description, image_url, stock, subcategory) VALUES
+    ('TV Girl - Who Really Cares Vinyl', 29.99, 'Sample-heavy indie pop with deadpan vocals, including Not Allowed and Cigarettes Out the Window.', 'tv-girl-who-really-cares-vinyl.jpg', 15, 'Indie Pop'),
+    ('The Marías - Submarine Vinyl', 31.99, 'The band''s second album of hushed dream pop, with vocals in English and Spanish, including No One Noticed.', 'the-marias-submarine-vinyl.jpg', 22, 'Indie Pop'),
+    ('Lorde - Pure Heroine Vinyl', 28.99, 'Lorde''s debut: spare, bass-heavy pop about growing up in the suburbs, including Royals and Team.', 'lorde-pure-heroine-vinyl.jpg', 29, 'Pop'),
+    ('Faye Webster - I Know I''m Funny haha Vinyl', 32.99, 'Relaxed indie pop with pedal steel and dry humor, including In a Good Way and Cheers.', 'faye-webster-i-know-im-funny-haha-vinyl.jpg', 13, 'Indie Pop'),
+    ('beabadoobee - Loveworm Vinyl', 27.99, 'A 2019 EP of warm, fuzzy guitar pop from her bedroom-pop days.', 'beabadoobee-loveworm-vinyl.jpg', 20, 'Indie Pop'),
+    ('Yo La Tengo - And Then Nothing Turned Itself Inside-Out Vinyl', 36.99, 'Quiet, late-night indie rock with hushed vocals and long, drifting songs.', 'yo-la-tengo-and-then-nothing-turned-itself-inside-out-vinyl.jpg', 27, 'Alternative'),
+    ('Cigarettes After Sex - Cigarettes After Sex Vinyl', 31.99, 'The band''s debut: slow, reverb-soaked dream pop, including Apocalypse and K.', 'cigarettes-after-sex-cigarettes-after-sex-vinyl.jpg', 11, 'Alternative'),
+    ('Ariana Grande - thank u, next Vinyl', 28.99, 'Candid pop and R&B, including the title track and 7 rings.', 'ariana-grande-thank-u-next-vinyl.jpg', 18, 'Pop'),
+    ('Kali Uchis - Isolation Vinyl', 32.99, 'Her debut album, mixing soul, funk and pop, including After the Storm.', 'kali-uchis-isolation-vinyl.jpg', 25, 'R&B'),
+    ('Brent Faiyaz - Larger Than Life Vinyl', 27.99, 'Hazy, low-key R&B released in 2023.', 'brent-faiyaz-larger-than-life-vinyl.jpg', 9, 'R&B'),
+    ('Ravyn Lenae - Bird''s Eye Vinyl', 29.99, 'Her second album of bright, warm R&B and pop, including Love Me Not.', 'ravyn-lenae-birds-eye-vinyl.jpg', 16, 'R&B'),
+    ('Blood Orange - Negro Swan Vinyl', 31.99, 'Dev Hynes blends R&B, soul and spoken word on a record about identity and belonging.', 'blood-orange-negro-swan-vinyl.jpg', 23, 'R&B'),
+    ('Elliott Smith - Either/Or Vinyl', 28.99, 'Close, quiet songwriting from 1997, including Between the Bars and Say Yes.', 'elliott-smith-either-or-vinyl.jpg', 30, 'Alternative'),
+    ('Solange - True Vinyl', 32.99, 'A short 2012 set of 1980s-style pop and R&B made with Dev Hynes, including Losing You.', 'solange-true-vinyl.jpg', 14, 'R&B'),
+    ('Ryan Beatty - Boy in Jeans Vinyl', 27.99, 'His debut album of soft, sun-faded pop and R&B.', 'ryan-beatty-boy-in-jeans-vinyl.jpg', 21, 'Pop'),
+    ('Steve Lacy - Apollo XXI Vinyl', 29.99, 'His first solo album: loose, guitar-led funk and R&B.', 'steve-lacy-apollo-xxi-vinyl.jpg', 28, 'R&B'),
+    ('The Cranberries - Everybody Else Is Doing It, So Why Can''t We? Vinyl', 31.99, 'The band''s debut, with chiming guitars and Dolores O''Riordan''s voice on Dreams and Linger.', 'the-cranberries-everybody-else-is-doing-it-so-why-cant-we-vinyl.jpg', 12, 'Alternative'),
+    ('88rising - Head In The Clouds II Vinyl', 36.99, 'A 2019 collection of pop, R&B and rap from the artists of 88rising.', '88rising-head-in-the-clouds-ii-vinyl.jpg', 19, 'Pop'),
+    ('The Cardigans - First Band On The Moon Vinyl', 32.99, 'Sweet-sounding Swedish pop with a sharp edge, including Lovefool.', 'the-cardigans-first-band-on-the-moon-vinyl.jpg', 26, 'Alternative'),
+    ('Lana Del Rey - Ultraviolence Vinyl', 27.99, 'Slow, guitar-heavy pop produced largely by Dan Auerbach, including West Coast.', 'lana-del-rey-ultraviolence-vinyl.jpg', 10, 'Alternative Pop'),
+    ('Ariana Grande - eternal sunshine Vinyl', 29.99, 'Sleek pop and R&B about a breakup, including we can''t be friends.', 'ariana-grande-eternal-sunshine-vinyl.jpg', 17, 'Pop'),
+    ('Her''s - Invitation to Her''s Vinyl', 31.99, 'The Liverpool duo''s debut album of shimmering, melodic indie pop.', 'hers-invitation-to-hers-vinyl.jpg', 24, 'Indie Pop'),
+    ('Beach House - Depression Cherry Vinyl', 28.99, 'Dream pop built on slow keyboards and slide guitar, including Space Song.', 'beach-house-depression-cherry-vinyl.jpg', 8, 'Alternative'),
+    ('Kali Uchis - Red Moon In Venus Vinyl', 32.99, 'Lush, romantic R&B and soul, including Moonlight.', 'kali-uchis-red-moon-in-venus-vinyl.jpg', 15, 'R&B'),
+    ('Lana Del Rey - Did you know that there''s a tunnel under Ocean Blvd Vinyl', 36.99, 'A long, reflective set of piano ballads and hazy pop, including A&W.', 'lana-del-rey-did-you-know-that-theres-a-tunnel-under-ocean-blvd-vinyl.jpg', 22, 'Alternative Pop'),
+    ('Jhené Aiko - Sail Out Vinyl', 29.99, 'A 2013 EP of soft, airy R&B, including The Worst.', 'jhene-aiko-sail-out-vinyl.jpg', 29, 'R&B'),
+    ('Drake - Nothing Was The Same Vinyl', 31.99, 'Moody rap and R&B, including Started from the Bottom and Hold On, We''re Going Home.', 'drake-nothing-was-the-same-vinyl.jpg', 13, 'Hip-Hop'),
+    ('Cuco - Para Mi Vinyl', 28.99, 'His debut album of dreamy bedroom pop, sung in English and Spanish.', 'cuco-para-mi-vinyl.jpg', 20, 'Indie Pop'),
+    ('Mac Ayres - Drive Slow Vinyl', 32.99, 'A 2017 EP of mellow, jazz-tinged soul.', 'mac-ayres-drive-slow-vinyl.jpg', 27, 'R&B'),
+    ('BROCKHAMPTON - SATURATION III Vinyl', 27.99, 'The last of the group''s 2017 trilogy: restless, playful hip-hop, including Boogie.', 'brockhampton-saturation-iii-vinyl.jpg', 11, 'Hip-Hop'),
+    ('The Internet - Hive Mind Vinyl', 29.99, 'Laid-back funk and R&B, with the band members sharing the spotlight.', 'the-internet-hive-mind-vinyl.jpg', 18, 'R&B'),
+    ('Omar Apollo - Apolonio Vinyl', 31.99, 'Funk, soul and guitar pop in English and Spanish.', 'omar-apollo-apolonio-vinyl.jpg', 25, 'R&B'),
+    ('Childish Gambino - Camp Vinyl', 36.99, 'His first studio album: wordy, personal rap with big string arrangements, including Heartbeat.', 'childish-gambino-camp-vinyl.jpg', 9, 'Hip-Hop'),
+    ('Mac DeMarco - 2 Vinyl', 32.99, 'Easygoing, woozy guitar pop, including Ode to Viceroy and My Kind of Woman.', 'mac-demarco-2-vinyl.jpg', 16, 'Alternative'),
+    ('Malcolm Todd - Sweet Boy Vinyl', 27.99, 'Loose, catchy guitar pop and R&B.', 'malcolm-todd-sweet-boy-vinyl.jpg', 23, 'Indie Pop'),
+    ('Paramore - Paramore Vinyl', 29.99, 'The band''s fourth album of bright pop rock, including Still Into You and Ain''t It Fun.', 'paramore-paramore-vinyl.jpg', 30, 'Rock'),
+    ('Arctic Monkeys - Favourite Worst Nightmare Vinyl', 31.99, 'Their second album of fast, tight indie rock, including Fluorescent Adolescent and 505.', 'arctic-monkeys-favourite-worst-nightmare-vinyl.jpg', 14, 'Rock'),
+    ('A$AP Rocky - LONG.LIVE.A$AP Vinyl', 28.99, 'His first studio album of hazy, bass-heavy rap, including Goldie.', 'asap-rocky-long-live-asap-vinyl.jpg', 21, 'Hip-Hop'),
+    ('beabadoobee - Beatopia Vinyl', 32.99, 'Her second album of dreamy indie rock and pop, named for a world she imagined as a child.', 'beabadoobee-beatopia-vinyl.jpg', 28, 'Alternative'),
+    ('The Smiths - The Queen Is Dead Vinyl', 36.99, 'Witty 1986 indie rock, including There Is a Light That Never Goes Out.', 'the-smiths-the-queen-is-dead-vinyl.jpg', 12, 'Alternative'),
+    ('Bryson Tiller - A N N I V E R S A R Y Vinyl', 29.99, 'Smooth R&B made to mark five years since his debut, Trapsoul.', 'bryson-tiller-a-n-n-i-v-e-r-s-a-r-y-vinyl.jpg', 19, 'R&B'),
+    ('The Weeknd - Starboy Vinyl', 31.99, 'Dark, glossy pop and R&B, including Starboy and I Feel It Coming.', 'the-weeknd-starboy-vinyl.jpg', 26, 'R&B'),
+    ('Melanie Martinez - Cry Baby Vinyl', 28.99, 'Her debut: pop with a storybook theme and a darker side, including Pity Party.', 'melanie-martinez-cry-baby-vinyl.jpg', 10, 'Pop'),
+    ('Justin Bieber - Believe Vinyl', 32.99, 'Dance-pop and R&B from 2012, including Boyfriend.', 'justin-bieber-believe-vinyl.jpg', 17, 'Pop'),
+    ('The Kooks - Inside In / Inside Out Vinyl', 27.99, 'The band''s debut of breezy British guitar pop, including Naive.', 'the-kooks-inside-in-inside-out-vinyl.jpg', 24, 'Rock'),
+    ('Drake - If You''re Reading This It''s Too Late Vinyl', 29.99, 'A 2015 mixtape of cold, spare rap, including Know Yourself.', 'drake-if-youre-reading-this-its-too-late-vinyl.jpg', 8, 'Hip-Hop'),
+    ('Mac Miller - Circles Vinyl', 36.99, 'A gentle, reflective album finished with Jon Brion after Miller''s death, including Good News.', 'mac-miller-circles-vinyl.jpg', 15, 'Hip-Hop'),
+    ('Alex G - Trick Vinyl', 28.99, 'Early lo-fi indie rock recorded at home.', 'alex-g-trick-vinyl.jpg', 22, 'Alternative'),
+    ('N.E.R.D - In Search Of... Vinyl', 36.99, 'The debut from Pharrell Williams, Chad Hugo and Shay Haley, mixing rock, funk and hip-hop.', 'n-e-r-d-in-search-of-vinyl.jpg', 29, 'Alternative'),
+    ('Tears For Fears - Songs From The Big Chair Vinyl', 27.99, 'Big 1980s pop rock, including Shout and Everybody Wants to Rule the World.', 'tears-for-fears-songs-from-the-big-chair-vinyl.jpg', 13, 'Rock'),
+    ('Ariana Grande - Sweetener Vinyl', 36.99, 'Airy pop and R&B, including No Tears Left to Cry and God Is a Woman.', 'ariana-grande-sweetener-vinyl.jpg', 20, 'Pop'),
+    ('Mariah the Scientist - RY RY WORLD Vinyl', 31.99, 'Candid, moody R&B from the Atlanta singer.', 'mariah-the-scientist-ry-ry-world-vinyl.jpg', 27, 'R&B'),
+    ('The Smashing Pumpkins - The Aeroplane Flies High Vinyl', 36.99, 'The singles and B-sides from the Mellon Collie and the Infinite Sadness era.', 'the-smashing-pumpkins-the-aeroplane-flies-high-vinyl.jpg', 11, 'Alternative Rock'),
+    ('Doja Cat - Vie Vinyl', 32.99, 'Her 2025 album of glossy, 1980s-inspired pop and rap, including Jealous Type.', 'doja-cat-vie-vinyl.jpg', 18, 'Pop'),
+    ('Imogen Heap - Speak for Yourself Vinyl', 27.99, 'Layered electronic pop, including Hide and Seek.', 'imogen-heap-speak-for-yourself-vinyl.jpg', 25, 'Electronic'),
+    ('Aaliyah - Age Ain''t Nothing But A Number Vinyl', 29.99, 'Her debut album of smooth 1990s R&B, including Back & Forth.', 'aaliyah-age-aint-nothing-but-a-number-vinyl.jpg', 9, 'R&B'),
+    ('KAYTRANADA - TIMELESS Vinyl', 31.99, 'Dance and R&B grooves with a long list of guest singers.', 'kaytranada-timeless-vinyl.jpg', 16, 'Electronic'),
+    ('Kanye West - Late Registration Vinyl', 36.99, 'Soul samples and orchestral touches, including Gold Digger and Touch the Sky.', 'kanye-west-late-registration-vinyl.jpg', 23, 'Hip-Hop'),
+    ('Men I Trust - Equus Caballus Vinyl', 32.99, 'Soft, unhurried indie pop from the Quebec band.', 'men-i-trust-equus-caballus-vinyl.jpg', 30, 'Indie Pop'),
+    ('Odd Future - 12 Odd Future Songs Vinyl', 27.99, 'A compilation of songs from the Los Angeles rap collective.', 'odd-future-12-odd-future-songs-vinyl.jpg', 14, 'Hip-Hop'),
+    ('Thundercat - Drunk Vinyl', 29.99, 'Nimble bass, funk and soft rock with a sense of humor, including Them Changes.', 'thundercat-drunk-vinyl.jpg', 21, 'R&B'),
+    ('Tyler, The Creator - Goblin Vinyl', 31.99, 'His first studio album of raw, dark hip-hop, including Yonkers.', 'tyler-the-creator-goblin-vinyl.jpg', 28, 'Hip-Hop'),
+    ('The 1975 - The 1975 Vinyl', 28.99, 'The band''s debut of bright, 1980s-tinged pop rock, including Chocolate and Sex.', 'the-1975-the-1975-vinyl.jpg', 12, 'Rock'),
+    ('The Apples In Stereo - Her Wallpaper Reverie Vinyl', 32.99, 'A short 1999 record of psychedelic indie pop.', 'the-apples-in-stereo-her-wallpaper-reverie-vinyl.jpg', 19, 'Alternative'),
+    ('Eyedress - Let''s Skip to the Wedding Vinyl', 27.99, 'Hazy lo-fi indie pop and rock, including Jealous.', 'eyedress-lets-skip-to-the-wedding-vinyl.jpg', 26, 'Alternative'),
+    ('Childish Gambino - Because the Internet Vinyl', 36.99, 'His second studio album of restless rap and R&B, including 3005.', 'childish-gambino-because-the-internet-vinyl.jpg', 10, 'Hip-Hop'),
+    ('MGMT - Oracular Spectacular Vinyl', 31.99, 'Colorful psychedelic pop, including Time to Pretend, Electric Feel and Kids.', 'mgmt-oracular-spectacular-vinyl.jpg', 17, 'Alternative');
+
+INSERT INTO products (name, price, category_id, description, image_url, stock, featured, subcategory)
+SELECT n.name, n.price, 1, n.description, n.image_url, n.stock, 0, n.subcategory
+FROM new_albums n
+LEFT JOIN products p ON p.name = n.name
+WHERE p.product_id IS NULL
+ORDER BY n.position;
+
+DROP TEMPORARY TABLE new_albums;
