@@ -131,3 +131,62 @@ WHERE p.product_id IS NULL
 ORDER BY n.position;
 
 DROP TEMPORARY TABLE new_albums;
+
+-- Keep one listing of each product. Carts and past orders move to the one that stays.
+START TRANSACTION;
+
+SET @keep = (SELECT MIN(product_id) FROM products WHERE name = 'Audio-Technica AT-LP120XUSB Turntable');
+
+UPDATE order_line_items o
+JOIN products p ON p.product_id = o.product_id
+SET o.product_id = @keep
+WHERE p.name = 'Audio-Technica AT-LP120XUSB Turntable' AND p.product_id <> @keep;
+
+DROP TEMPORARY TABLE IF EXISTS moved_cart;
+CREATE TEMPORARY TABLE moved_cart AS
+SELECT c.user_id, SUM(c.quantity) AS quantity
+FROM shopping_cart c
+JOIN products p ON p.product_id = c.product_id
+WHERE p.name = 'Audio-Technica AT-LP120XUSB Turntable' AND p.product_id <> @keep
+GROUP BY c.user_id;
+
+DELETE c FROM shopping_cart c
+JOIN products p ON p.product_id = c.product_id
+WHERE p.name = 'Audio-Technica AT-LP120XUSB Turntable' AND p.product_id <> @keep;
+
+INSERT INTO shopping_cart (user_id, product_id, quantity)
+SELECT m.user_id, @keep, m.quantity FROM moved_cart m
+ON DUPLICATE KEY UPDATE shopping_cart.quantity = shopping_cart.quantity + m.quantity;
+
+DELETE FROM products WHERE name = 'Audio-Technica AT-LP120XUSB Turntable' AND product_id <> @keep;
+
+SET @keep = (SELECT MIN(product_id) FROM products WHERE name = 'Vinyl Record Storage Crate');
+
+UPDATE order_line_items o
+JOIN products p ON p.product_id = o.product_id
+SET o.product_id = @keep
+WHERE p.name = 'Vinyl Record Storage Crate' AND p.product_id <> @keep;
+
+DROP TEMPORARY TABLE IF EXISTS moved_cart;
+CREATE TEMPORARY TABLE moved_cart AS
+SELECT c.user_id, SUM(c.quantity) AS quantity
+FROM shopping_cart c
+JOIN products p ON p.product_id = c.product_id
+WHERE p.name = 'Vinyl Record Storage Crate' AND p.product_id <> @keep
+GROUP BY c.user_id;
+
+DELETE c FROM shopping_cart c
+JOIN products p ON p.product_id = c.product_id
+WHERE p.name = 'Vinyl Record Storage Crate' AND p.product_id <> @keep;
+
+INSERT INTO shopping_cart (user_id, product_id, quantity)
+SELECT m.user_id, @keep, m.quantity FROM moved_cart m
+ON DUPLICATE KEY UPDATE shopping_cart.quantity = shopping_cart.quantity + m.quantity;
+
+DELETE FROM products WHERE name = 'Vinyl Record Storage Crate' AND product_id <> @keep;
+
+COMMIT;
+DROP TEMPORARY TABLE IF EXISTS moved_cart;
+SET SQL_SAFE_UPDATES = 1;
+
+SELECT COUNT(*) AS products_now FROM products;

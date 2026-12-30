@@ -183,12 +183,6 @@ VALUES  ('Audio-Technica AT-LP120XUSB Turntable', 349.99, 3, 'Professional direc
         ('Acoustic Foam Panels', 69.99, 3, 'Set of 12 foam panels for room acoustic treatment.', 'foam-panels.jpg', 30, 0, 'Charcoal'),
         ('Music Stand', 39.99, 3, 'Adjustable music stand for sheet music and tablets.', 'music-stand.jpg', 25, 0, 'Black');
 
--- sample duplicates
-INSERT INTO products (name, price, category_id, description, image_url, stock, featured, subcategory)
-VALUES  ('Audio-Technica AT-LP120XUSB Turntable', 379.99, 3, 'Professional direct drive turntable with USB and analog output.', 'turntable.jpg', 15, 0, 'Silver'),
-        ('Audio-Technica AT-LP120XUSB Turntable', 379.99, 3, 'High-end turntable for professional DJs.', 'turntable.jpg', 15, 0, 'Silver'),
-        ('Vinyl Record Storage Crate', 29.99, 3, 'Classic wooden crate for LP storage.', 'record-crate.jpg', 50, 1, 'Brown');
-
 -- extra catalog additions
 INSERT INTO products (name, price, category_id, description, image_url, stock, featured, subcategory)
 VALUES  ('SZA - SOS Vinyl', 35.99, 1, 'A double LP that moves from R&B ballads to pop and hip-hop, including Good Days.',
