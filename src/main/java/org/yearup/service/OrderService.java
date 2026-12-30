@@ -17,22 +17,25 @@ public class OrderService
     private final ShoppingCartService shoppingCartService;
     private final ProfileService profileService;
     private final ShippingService shippingService;
+    private final DiscountService discountService;
 
     public OrderService(OrderRepository orderRepository,
                         OrderLineItemRepository orderLineItemRepository,
                         ShoppingCartService shoppingCartService,
                         ProfileService profileService,
-                        ShippingService shippingService)
+                        ShippingService shippingService,
+                        DiscountService discountService)
     {
         this.orderRepository = orderRepository;
         this.orderLineItemRepository = orderLineItemRepository;
         this.shoppingCartService = shoppingCartService;
         this.profileService = profileService;
         this.shippingService = shippingService;
+        this.discountService = discountService;
     }
 
     @Transactional
-    public Order checkout(int userId)
+    public Order checkout(int userId, String discountCode)
     {
         ShoppingCart cart = shoppingCartService.getForCheckout(userId);
 
@@ -44,6 +47,14 @@ public class OrderService
 
         if (profile == null) {
             throw new IllegalStateException("A profile is required for checkout");
+        }
+
+        // No code is fine, but a wrong code should not quietly charge full price
+        Discount discount = null;
+        if (discountCode != null && !discountCode.isBlank()) {
+            discount = discountService.findByCode(discountCode)
+                    .orElseThrow(() -> new IllegalStateException("Unknown discount code"));
+            applyDiscount(cart, discount);
         }
 
         ShippingRate shipping = shippingService.findRate(profile.getState())
@@ -73,5 +84,12 @@ public class OrderService
         shoppingCartService.clearCart(userId);
 
         return savedOrder;
+    }
+
+    private void applyDiscount(ShoppingCart cart, Discount discount)
+    {
+        for (ShoppingCartItem item : cart.getItems().values()) {
+            item.setDiscountPercent(discount.rate());
+        }
     }
 }

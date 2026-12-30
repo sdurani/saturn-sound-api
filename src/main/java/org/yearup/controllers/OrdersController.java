@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -31,13 +32,13 @@ public class OrdersController
 
     @PostMapping
     @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<Order> checkout(Principal principal)
+    public ResponseEntity<Order> checkout(@RequestParam(required = false) String code, Principal principal)
     {
         int userId = getCurrentUserId(principal);
         Order order;
 
         try {
-            order = orderService.checkout(userId);
+            order = orderService.checkout(userId, code);
         } catch (IllegalStateException exception) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, exception.getMessage(), exception);

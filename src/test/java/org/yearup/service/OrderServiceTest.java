@@ -41,6 +41,9 @@ class OrderServiceTest
     @Spy
     private ShippingService shippingService;
 
+    @Spy
+    private DiscountService discountService;
+
     @InjectMocks
     private OrderService orderService;
 
@@ -67,7 +70,7 @@ class OrderServiceTest
         when(orderRepository.save(any(Order.class))).thenReturn(savedOrder);
 
         // act
-        Order actual = orderService.checkout(userId);
+        Order actual = orderService.checkout(userId, null);
 
         // assert
         assertEquals(savedOrder, actual);
@@ -108,7 +111,7 @@ class OrderServiceTest
 
         // act
         IllegalStateException exception = assertThrows(
-                IllegalStateException.class, () -> orderService.checkout(userId));
+                IllegalStateException.class, () -> orderService.checkout(userId, null));
 
         // assert
         assertEquals("Cart is empty", exception.getMessage());
@@ -129,7 +132,7 @@ class OrderServiceTest
 
         // act
         IllegalStateException exception = assertThrows(
-                IllegalStateException.class, () -> orderService.checkout(userId));
+                IllegalStateException.class, () -> orderService.checkout(userId, null));
 
         // assert
         assertEquals("A profile is required for checkout", exception.getMessage());
@@ -150,12 +153,57 @@ class OrderServiceTest
 
         // act
         IllegalStateException exception = assertThrows(
-                IllegalStateException.class, () -> orderService.checkout(userId));
+                IllegalStateException.class, () -> orderService.checkout(userId, null));
 
         // assert
         assertEquals("A shipping state is required for checkout", exception.getMessage());
         verifyNoInteractions(orderRepository, orderLineItemRepository);
         verify(shoppingCartService, never()).clearCart(userId);
+    }
+
+    @Test
+    void checkout_withDiscountCode_shouldSaveTheDiscountOnEachLine()
+    {
+        // arrange
+        int userId = 3;
+        ShoppingCart cart = new ShoppingCart();
+        cart.add(cartItem(8, "Demo LP", "12.50", 2));
+
+        Profile profile = new Profile();
+        profile.setState("TX");
+
+        Order savedOrder = mock(Order.class);
+        when(shoppingCartService.getForCheckout(userId)).thenReturn(cart);
+        when(profileService.getByUserId(userId)).thenReturn(profile);
+        when(orderRepository.save(any(Order.class))).thenReturn(savedOrder);
+
+        // act
+        orderService.checkout(userId, "REMSEYTHAGOAT");
+
+        // assert
+        ArgumentCaptor<OrderLineItem> lineCaptor = ArgumentCaptor.forClass(OrderLineItem.class);
+        verify(orderLineItemRepository).save(lineCaptor.capture());
+        assertEquals(new BigDecimal("0.15"), lineCaptor.getValue().getDiscount());
+    }
+
+    @Test
+    void checkout_withUnknownDiscountCode_shouldStopBeforeSaving()
+    {
+        // arrange
+        int userId = 3;
+        ShoppingCart cart = new ShoppingCart();
+        cart.add(cartItem(8, "Demo LP", "12.50", 1));
+
+        when(shoppingCartService.getForCheckout(userId)).thenReturn(cart);
+        when(profileService.getByUserId(userId)).thenReturn(new Profile());
+
+        // act
+        IllegalStateException exception = assertThrows(
+                IllegalStateException.class, () -> orderService.checkout(userId, "FREERECORDS"));
+
+        // assert
+        assertEquals("Unknown discount code", exception.getMessage());
+        verifyNoInteractions(orderRepository, orderLineItemRepository);
     }
 
     private ShoppingCartItem cartItem(int productId, String name, String price, int quantity)
