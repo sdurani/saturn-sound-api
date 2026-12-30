@@ -16,16 +16,19 @@ public class OrderService
     private final OrderLineItemRepository orderLineItemRepository;
     private final ShoppingCartService shoppingCartService;
     private final ProfileService profileService;
+    private final ShippingService shippingService;
 
     public OrderService(OrderRepository orderRepository,
                         OrderLineItemRepository orderLineItemRepository,
                         ShoppingCartService shoppingCartService,
-                        ProfileService profileService)
+                        ProfileService profileService,
+                        ShippingService shippingService)
     {
         this.orderRepository = orderRepository;
         this.orderLineItemRepository = orderLineItemRepository;
         this.shoppingCartService = shoppingCartService;
         this.profileService = profileService;
+        this.shippingService = shippingService;
     }
 
     @Transactional
@@ -43,6 +46,9 @@ public class OrderService
             throw new IllegalStateException("A profile is required for checkout");
         }
 
+        ShippingRate shipping = shippingService.findRate(profile.getState())
+                .orElseThrow(() -> new IllegalStateException("A shipping state is required for checkout"));
+
         LocalDateTime orderDate = LocalDateTime.now();
         Order order = new Order(
                 userId,
@@ -51,7 +57,7 @@ public class OrderService
                 profile.getCity(),
                 profile.getState(),
                 profile.getZip(),
-                BigDecimal.ZERO);
+                shipping.amount());
         Order savedOrder = orderRepository.save(order);
 
         for (ShoppingCartItem cartItem : cart.getItems().values())

@@ -6,6 +6,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.yearup.models.Order;
 import org.yearup.models.OrderLineItem;
@@ -36,6 +37,9 @@ class OrderServiceTest
 
     @Mock
     private ProfileService profileService;
+
+    @Spy
+    private ShippingService shippingService;
 
     @InjectMocks
     private OrderService orderService;
@@ -83,7 +87,7 @@ class OrderServiceTest
         assertEquals("TX", order.getState());
         assertEquals("75051", order.getZip());
         assertNotNull(order.getDate());
-        assertEquals(BigDecimal.ZERO, order.getShippingAmount());
+        assertEquals(new BigDecimal("7.99"), order.getShippingAmount());
 
         List<OrderLineItem> lines = lineCaptor.getAllValues();
         assertTrue(lines.stream().allMatch(line -> line.getOrderId() == orderId));
@@ -129,6 +133,27 @@ class OrderServiceTest
 
         // assert
         assertEquals("A profile is required for checkout", exception.getMessage());
+        verifyNoInteractions(orderRepository, orderLineItemRepository);
+        verify(shoppingCartService, never()).clearCart(userId);
+    }
+
+    @Test
+    void checkout_whenStateIsMissing_shouldStopBeforeSaving()
+    {
+        // arrange
+        int userId = 3;
+        ShoppingCart cart = new ShoppingCart();
+        cart.add(cartItem(8, "Demo LP", "12.50", 1));
+
+        when(shoppingCartService.getForCheckout(userId)).thenReturn(cart);
+        when(profileService.getByUserId(userId)).thenReturn(new Profile());
+
+        // act
+        IllegalStateException exception = assertThrows(
+                IllegalStateException.class, () -> orderService.checkout(userId));
+
+        // assert
+        assertEquals("A shipping state is required for checkout", exception.getMessage());
         verifyNoInteractions(orderRepository, orderLineItemRepository);
         verify(shoppingCartService, never()).clearCart(userId);
     }
