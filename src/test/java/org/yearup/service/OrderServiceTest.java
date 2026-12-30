@@ -10,6 +10,7 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.yearup.models.Order;
 import org.yearup.models.OrderLineItem;
+import org.yearup.models.OrderQuote;
 import org.yearup.models.Product;
 import org.yearup.models.Profile;
 import org.yearup.models.ShoppingCart;
@@ -203,6 +204,31 @@ class OrderServiceTest
 
         // assert
         assertEquals("Unknown discount code", exception.getMessage());
+        verifyNoInteractions(orderRepository, orderLineItemRepository);
+    }
+
+    @Test
+    void quote_shouldSubtractTheDiscountAndAddShipping()
+    {
+        // arrange
+        int userId = 3;
+        ShoppingCart cart = new ShoppingCart();
+        cart.add(cartItem(8, "Demo LP", "20.00", 2));
+
+        Profile profile = new Profile();
+        profile.setState("California");
+
+        when(shoppingCartService.getByUserId(userId)).thenReturn(cart);
+        when(profileService.getByUserId(userId)).thenReturn(profile);
+
+        // act
+        OrderQuote quote = orderService.quote(userId, "REMSEYTHAGOAT");
+
+        // assert
+        assertEquals(new BigDecimal("40.00"), quote.subtotal());
+        assertEquals(new BigDecimal("6.00"), quote.discountAmount());
+        assertEquals("Home orbit", quote.shippingRegion());
+        assertEquals(new BigDecimal("37.99"), quote.total());
         verifyNoInteractions(orderRepository, orderLineItemRepository);
     }
 

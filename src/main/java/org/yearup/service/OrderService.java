@@ -34,6 +34,33 @@ public class OrderService
         this.discountService = discountService;
     }
 
+    // Prices the current cart without placing the order
+    public OrderQuote quote(int userId, String discountCode)
+    {
+        ShoppingCart cart = shoppingCartService.getByUserId(userId);
+        BigDecimal subtotal = cart.getTotal();
+
+        Discount discount = discountService.findByCode(discountCode).orElse(null);
+        if (discount != null) {
+            applyDiscount(cart, discount);
+        }
+        BigDecimal itemsTotal = cart.getTotal();
+
+        Profile profile = profileService.getByUserId(userId);
+        ShippingRate shipping = profile == null ? null
+                : shippingService.findRate(profile.getState()).orElse(null);
+
+        return new OrderQuote(
+                subtotal,
+                discount == null ? null : discount.code(),
+                discount == null ? null : discount.name(),
+                discount == null ? null : discount.rate(),
+                subtotal.subtract(itemsTotal),
+                shipping == null ? null : shipping.region(),
+                shipping == null ? null : shipping.amount(),
+                shipping == null ? itemsTotal : itemsTotal.add(shipping.amount()));
+    }
+
     @Transactional
     public Order checkout(int userId, String discountCode)
     {
