@@ -142,6 +142,26 @@ components:
           type: string
           example: "smartphone.jpg"
 
+    AlbumTrack:
+      type: object
+      properties:
+        albumTrackId:
+          type: integer
+          example: 1
+        trackNumber:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: Come Together
+        durationSeconds:
+          type: integer
+          example: 259
+        previewUrl:
+          type: string
+          nullable: true
+          description: Link to a 30-second preview, or null when there isn't one
+
     Category:
       type: object
       properties:
@@ -637,6 +657,32 @@ paths:
           description: Missing or invalid token
         '403':
           description: Forbidden - ROLE_ADMIN required
+        '404':
+          description: Product not found
+
+  /products/{id}/tracks:
+    get:
+      tags: [Products]
+      summary: Get an album's songs
+      description: Returns the songs on a vinyl record or CD in track order. Returns an empty array for products without songs, such as accessories.
+      operationId: getProductTracks
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        '200':
+          description: The album's songs, or an empty array
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AlbumTrack'
         '404':
           description: Product not found
 

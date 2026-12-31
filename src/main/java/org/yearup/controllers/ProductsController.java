@@ -5,7 +5,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.yearup.models.AlbumTrack;
 import org.yearup.models.Product;
+import org.yearup.service.AlbumTrackService;
 import org.yearup.service.ProductService;
 
 import java.math.BigDecimal;
@@ -17,10 +19,12 @@ import java.util.List;
 public class ProductsController
 {
     private final ProductService productService;
+    private final AlbumTrackService albumTrackService;
 
-    public ProductsController(ProductService productService)
+    public ProductsController(ProductService productService, AlbumTrackService albumTrackService)
     {
         this.productService = productService;
+        this.albumTrackService = albumTrackService;
     }
 
     @GetMapping("")
@@ -43,6 +47,17 @@ public class ProductsController
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
 
         return product;
+    }
+
+    // GET /products/{id}/tracks: lists the songs on a record or CD
+    @GetMapping("{id}/tracks")
+    @PreAuthorize("permitAll()")
+    public List<AlbumTrack> getTracks(@PathVariable int id)
+    {
+        if (productService.getById(id) == null)
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+
+        return albumTrackService.getByProductId(id);
     }
 
     @PostMapping()
