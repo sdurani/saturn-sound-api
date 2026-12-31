@@ -10,8 +10,8 @@ import java.util.Optional;
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Integer>
 {
-    // All of one user's orders, newest first
-    List<Order> findByUserIdOrderByDateDesc(int userId);
+    // All of one user's orders, newest first. The higher order id goes first if the dates match.
+    List<Order> findByUserIdOrderByDateDescOrderIdDesc(int userId);
 
     // One order, but only if it belongs to this user
     Optional<Order> findByOrderIdAndUserId(int orderId, int userId);
