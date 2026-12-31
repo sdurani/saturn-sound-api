@@ -233,7 +233,7 @@ class OrderServiceTest
         // assert
         assertEquals(new BigDecimal("40.00"), quote.subtotal());
         assertEquals(new BigDecimal("6.00"), quote.discountAmount());
-        assertEquals("Home orbit", quote.shippingRegion());
+        assertEquals("California", quote.shippingRegion());
         assertEquals(new BigDecimal("37.99"), quote.total());
         verifyNoInteractions(orderRepository, orderLineItemRepository);
     }
