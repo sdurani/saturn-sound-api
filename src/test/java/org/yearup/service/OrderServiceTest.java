@@ -9,6 +9,8 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.yearup.models.Order;
+import org.yearup.models.OrderDetails;
+import org.yearup.models.OrderDetailsItem;
 import org.yearup.models.OrderLineItem;
 import org.yearup.models.OrderQuote;
 import org.yearup.models.Product;
@@ -20,6 +22,7 @@ import org.yearup.repository.OrderRepository;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -38,6 +41,9 @@ class OrderServiceTest
 
     @Mock
     private ProfileService profileService;
+
+    @Mock
+    private ProductService productService;
 
     @Spy
     private ShippingService shippingService;
@@ -230,6 +236,76 @@ class OrderServiceTest
         assertEquals("Home orbit", quote.shippingRegion());
         assertEquals(new BigDecimal("37.99"), quote.total());
         verifyNoInteractions(orderRepository, orderLineItemRepository);
+    }
+
+    @Test
+    void getOrder_shouldUseTheSavedPriceAndAddUpTheTotals()
+    {
+        // arrange
+        int userId = 3;
+        int orderId = 42;
+        Order order = mock(Order.class);
+        when(order.getOrderId()).thenReturn(orderId);
+        when(order.getShippingAmount()).thenReturn(new BigDecimal("7.99"));
+
+        OrderLineItem line = new OrderLineItem(orderId, 8, new BigDecimal("20.00"),
+                2, new BigDecimal("0.15"));
+
+        // The product costs more now than it did when the order was placed
+        Product product = new Product(8, "Demo LP", new BigDecimal("99.99"),
+                1, "", "Rock", 10, false, "demo-lp.jpg");
+
+        when(orderRepository.findByOrderIdAndUserId(orderId, userId)).thenReturn(Optional.of(order));
+        when(orderLineItemRepository.findByOrderId(orderId)).thenReturn(List.of(line));
+        when(productService.getById(8)).thenReturn(product);
+
+        // act
+        OrderDetails actual = orderService.getOrder(userId, orderId);
+
+        // assert
+        assertEquals(orderId, actual.getOrderId());
+        assertEquals(new BigDecimal("40.00"), actual.getSubtotal());
+        assertEquals(new BigDecimal("6.00"), actual.getDiscountAmount());
+        assertEquals(new BigDecimal("7.99"), actual.getShippingAmount());
+        assertEquals(new BigDecimal("41.99"), actual.getTotal());
+
+        assertEquals(1, actual.getItems().size());
+        OrderDetailsItem item = actual.getItems().get(0);
+        assertEquals("Demo LP", item.getName());
+        assertEquals("demo-lp.jpg", item.getImageUrl());
+        assertEquals(new BigDecimal("20.00"), item.getSalesPrice());
+        assertEquals(2, item.getQuantity());
+        assertEquals(new BigDecimal("34.00"), item.getLineTotal());
+    }
+
+    @Test
+    void getOrder_whenNotFoundForThisUser_shouldReturnNull()
+    {
+        // arrange
+        int userId = 3;
+        int orderId = 42;
+        when(orderRepository.findByOrderIdAndUserId(orderId, userId)).thenReturn(Optional.empty());
+
+        // act
+        OrderDetails actual = orderService.getOrder(userId, orderId);
+
+        // assert
+        assertNull(actual);
+        verifyNoInteractions(orderLineItemRepository, productService);
+    }
+
+    @Test
+    void getHistory_whenUserHasNoOrders_shouldReturnAnEmptyList()
+    {
+        // arrange
+        int userId = 3;
+        when(orderRepository.findByUserIdOrderByDateDescOrderIdDesc(userId)).thenReturn(List.of());
+
+        // act
+        List<OrderDetails> actual = orderService.getHistory(userId);
+
+        // assert
+        assertTrue(actual.isEmpty());
     }
 
     private ShoppingCartItem cartItem(int productId, String name, String price, int quantity)

@@ -1,9 +1,9 @@
 package org.yearup.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.yearup.utils.PriceCalculator;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 
 public class ShoppingCartItem
 {
@@ -50,9 +50,8 @@ public class ShoppingCartItem
     public BigDecimal getLineTotal()
     {
         BigDecimal basePrice = product.getPrice();
-        BigDecimal subTotal = basePrice.multiply(BigDecimal.valueOf(this.quantity));
-        BigDecimal discountAmount = subTotal.multiply(discountPercent);
+        BigDecimal lineTotal = PriceCalculator.lineTotal(basePrice, this.quantity, discountPercent);
 
-        return subTotal.subtract(discountAmount).setScale(2, RoundingMode.HALF_UP);
+        return lineTotal;
     }
 }

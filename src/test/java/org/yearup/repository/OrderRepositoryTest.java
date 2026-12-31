@@ -9,6 +9,8 @@ import org.yearup.models.User;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -52,5 +54,72 @@ class OrderRepositoryTest
         assertEquals("TX", actual.getState());
         assertEquals("75051", actual.getZip());
         assertEquals(shippingAmount, actual.getShippingAmount());
+    }
+
+    @Test
+    void findByUserIdOrderByDateDescOrderIdDesc_shouldReturnOnlyThatUsersOrdersNewestFirst()
+    {
+        // arrange
+        int userId = saveUser("history-test-user");
+        int otherUserId = saveUser("history-other-user");
+        Order older = saveOrder(userId, LocalDateTime.of(2026, 12, 1, 10, 0));
+        Order newer = saveOrder(userId, LocalDateTime.of(2026, 12, 20, 10, 0));
+        saveOrder(otherUserId, LocalDateTime.of(2026, 12, 25, 10, 0));
+
+        // act
+        List<Order> actual = orderRepository.findByUserIdOrderByDateDescOrderIdDesc(userId);
+
+        // assert
+        assertEquals(2, actual.size());
+        assertEquals(newer.getOrderId(), actual.get(0).getOrderId());
+        assertEquals(older.getOrderId(), actual.get(1).getOrderId());
+    }
+
+    @Test
+    void findByUserIdOrderByDateDescOrderIdDesc_whenDatesMatch_shouldPutTheHigherIdFirst()
+    {
+        // arrange
+        int userId = saveUser("tie-test-user");
+        LocalDateTime sameTime = LocalDateTime.of(2026, 12, 20, 10, 0);
+        Order first = saveOrder(userId, sameTime);
+        Order second = saveOrder(userId, sameTime);
+
+        // act
+        List<Order> actual = orderRepository.findByUserIdOrderByDateDescOrderIdDesc(userId);
+
+        // assert
+        assertEquals(second.getOrderId(), actual.get(0).getOrderId());
+        assertEquals(first.getOrderId(), actual.get(1).getOrderId());
+    }
+
+    @Test
+    void findByOrderIdAndUserId_shouldNotFindAnotherUsersOrder()
+    {
+        // arrange
+        int userId = saveUser("owner-test-user");
+        int otherUserId = saveUser("owner-other-user");
+        int orderId = saveOrder(userId, LocalDateTime.of(2026, 12, 1, 10, 0)).getOrderId();
+
+        // act
+        Optional<Order> forOwner = orderRepository.findByOrderIdAndUserId(orderId, userId);
+        Optional<Order> forOtherUser = orderRepository.findByOrderIdAndUserId(orderId, otherUserId);
+
+        // assert
+        assertTrue(forOwner.isPresent());
+        assertTrue(forOtherUser.isEmpty());
+    }
+
+    private int saveUser(String username)
+    {
+        User user = userRepository.save(
+                new User(0, username, "test-password-hash", "ROLE_USER"));
+        return user.getId();
+    }
+
+    private Order saveOrder(int userId, LocalDateTime date)
+    {
+        Order order = new Order(userId, date, "123 Test Street",
+                "Dallas", "TX", "75051", new BigDecimal("7.99"));
+        return orderRepository.saveAndFlush(order);
     }
 }
