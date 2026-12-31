@@ -147,6 +147,14 @@ One of the requests, with its checks and response:
 
 ![An Insomnia request that checks one order](docs/screenshots/insomnia-request.jpg)
 
+## Future features
+
+In the order I would build them:
+
+1. **Stock checks.** Stop checkout when a record is sold out, and lower the stock after each order. Products already have a `stock` column, so this only changes checkout.
+2. **Wishlist.** Let shoppers save records for later. This needs a `wishlist_items` table and `/wishlist` endpoints.
+3. **Reviews.** Let shoppers rate records they have bought. This needs a `reviews` table and a `/products/{id}/reviews` endpoint.
+
 ## File structure
 
 ```text
