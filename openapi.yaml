@@ -9,7 +9,6 @@ info:
     Pass it as "Authorization: Bearer {token}" on all protected requests.
     Tokens expire after 30 hours.
     Roles: ROLE_USER (standard user), ROLE_ADMIN (can manage products and categories).
-    Endpoints marked (@todo) are student assignments not yet implemented.
   version: 1.0.0
   contact:
     name: Year Up Capstone
@@ -506,9 +505,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/User'
         '400':
-          description: Validation error - passwords do not match or fields are missing
-        '409':
-          description: Username already taken
+          description: The passwords do not match, a field is missing or the username is already taken
 
   # ========== PRODUCTS ==========
 
@@ -651,7 +648,7 @@ paths:
           schema:
             type: integer
       responses:
-        '200':
+        '204':
           description: Product deleted
         '401':
           description: Missing or invalid token
@@ -659,6 +656,8 @@ paths:
           description: Forbidden - ROLE_ADMIN required
         '404':
           description: Product not found
+        '409':
+          description: Product is in a cart or a past order
 
   /products/{id}/tracks:
     get:
@@ -1081,7 +1080,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Order'
         '400':
-          description: The cart is empty, the profile is missing or has no state, or the discount code is unknown
+          description: The cart is empty, the profile is missing or has no full address, or the discount code is unknown
         '401':
           description: Unauthorized - must be logged in
 

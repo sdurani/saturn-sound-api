@@ -69,6 +69,11 @@ public class AuthenticationController {
     @RequestMapping(value = "/register", method = RequestMethod.POST)
     public ResponseEntity<User> register(@Valid @RequestBody RegisterUserDto newUser) {
 
+        if (!newUser.getPassword().equals(newUser.getConfirmPassword()))
+        {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Passwords do not match.");
+        }
+
         boolean exists = userService.exists(newUser.getUsername());
         if (exists)
         {
