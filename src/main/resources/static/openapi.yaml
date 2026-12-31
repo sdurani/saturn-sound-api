@@ -293,6 +293,106 @@ components:
           format: decimal
           example: 0.00
 
+    OrderQuote:
+      type: object
+      description: The price of the current cart. Discount fields are null without a valid code, and shipping fields are null until the profile has a state.
+      properties:
+        subtotal:
+          type: number
+          example: 40.00
+        discountCode:
+          type: string
+          nullable: true
+          example: "REMSEYTHAGOAT"
+        discountName:
+          type: string
+          nullable: true
+          example: "YearUp Student Discount"
+        discountRate:
+          type: number
+          nullable: true
+          example: 0.15
+        discountAmount:
+          type: number
+          example: 6.00
+        shippingRegion:
+          type: string
+          nullable: true
+          example: "Home orbit"
+        shippingAmount:
+          type: number
+          nullable: true
+          example: 3.99
+        total:
+          type: number
+          example: 37.99
+
+    OrderDetailsItem:
+      type: object
+      description: One product inside a past order.
+      properties:
+        productId:
+          type: integer
+          example: 8
+        name:
+          type: string
+          example: "Starboy"
+        imageUrl:
+          type: string
+          nullable: true
+          example: "the-weeknd-starboy-vinyl.jpg"
+        salesPrice:
+          type: number
+          description: The price at checkout, before any discount
+          example: 20.00
+        quantity:
+          type: integer
+          example: 2
+        lineTotal:
+          type: number
+          description: The price times the quantity, after any discount
+          example: 34.00
+
+    OrderDetails:
+      type: object
+      description: A past order with its items and totals.
+      properties:
+        orderId:
+          type: integer
+          example: 42
+        date:
+          type: string
+          description: Local checkout date and time without a time-zone offset
+          example: "2026-12-30T10:30:00"
+        address:
+          type: string
+          example: "123 Main St"
+        city:
+          type: string
+          example: "Los Angeles"
+        state:
+          type: string
+          example: "CA"
+        zip:
+          type: string
+          example: "90001"
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderDetailsItem'
+        subtotal:
+          type: number
+          example: 40.00
+        discountAmount:
+          type: number
+          example: 6.00
+        shippingAmount:
+          type: number
+          example: 3.99
+        total:
+          type: number
+          example: 37.99
+
     OrderLineItem:
       type: object
       properties:
@@ -868,14 +968,65 @@ paths:
 
   # ========== ORDERS ==========
 
+  /orders/quote:
+    get:
+      tags: [Orders]
+      summary: Price the cart before checkout
+      description: Returns the subtotal, discount, shipping and total for the signed-in user's cart without placing an order.
+      operationId: quoteOrder
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: query
+          required: false
+          description: Discount code. An unknown code is ignored, and the discount fields come back null.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The price of the current cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderQuote'
+        '401':
+          description: Unauthorized - must be logged in
+
   /orders:
+    get:
+      tags: [Orders]
+      summary: Get current user's order history
+      description: Returns the signed-in user's past orders with their items and totals, newest first. The list is empty if the user has no orders.
+      operationId: getOrders
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The signed-in user's orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderDetails'
+        '401':
+          description: Unauthorized - must be logged in
+
     post:
       tags: [Orders]
       summary: Checkout - create order from cart
-      description: Creates an order with shipping details from the signed-in user's profile. Saves one order line per cart item and clears the cart in the same transaction. This endpoint has no request body.
+      description: Creates an order with shipping details from the signed-in user's profile. Shipping is charged by the region of the profile's state. Saves one order line per cart item and clears the cart in the same transaction. This endpoint has no request body.
       operationId: checkout
       security:
         - bearerAuth: []
+      parameters:
+        - name: code
+          in: query
+          required: false
+          description: Discount code to take off the item prices
+          schema:
+            type: string
       responses:
         '201':
           description: The saved order after checkout
@@ -884,6 +1035,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/Order'
         '400':
-          description: The cart is empty or the signed-in user has no profile
+          description: The cart is empty, the profile is missing or has no state, or the discount code is unknown
         '401':
           description: Unauthorized - must be logged in
+
+  /orders/{orderId}:
+    get:
+      tags: [Orders]
+      summary: Get one of the current user's orders
+      description: Returns one past order with its items and totals. An order that belongs to another user returns 404.
+      operationId: getOrderById
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 42
+      responses:
+        '200':
+          description: Order found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetails'
+        '401':
+          description: Unauthorized - must be logged in
+        '404':
+          description: Order not found for the signed-in user
