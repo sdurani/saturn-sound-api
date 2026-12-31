@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.yearup.utils.PriceCalculator;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 
 public class ShoppingCartItem
 {
