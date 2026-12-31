@@ -338,7 +338,7 @@ components:
         shippingRegion:
           type: string
           nullable: true
-          example: "Home orbit"
+          example: "California"
         shippingAmount:
           type: number
           nullable: true

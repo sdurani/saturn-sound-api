@@ -19,19 +19,19 @@ class ShippingServiceTest
         ShippingRate byName = shippingService.findRate("California").orElseThrow();
 
         // assert
-        assertEquals("Home orbit", byCode.region());
+        assertEquals("California", byCode.region());
         assertEquals(new BigDecimal("3.99"), byCode.amount());
         assertEquals(byCode, byName);
     }
 
     @Test
-    void findRate_whenStateIsUnknown_shouldShipToUnchartedGalaxy()
+    void findRate_whenStateIsUnknown_shouldUseTheOtherRegion()
     {
         // act
         ShippingRate rate = shippingService.findRate("Ontario").orElseThrow();
 
         // assert
-        assertEquals("Uncharted galaxy", rate.region());
+        assertEquals("Other", rate.region());
     }
 
     @Test
