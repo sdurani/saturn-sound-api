@@ -293,6 +293,40 @@ components:
           format: decimal
           example: 0.00
 
+    OrderQuote:
+      type: object
+      description: The price of the current cart. Discount fields are null without a valid code, and shipping fields are null until the profile has a state.
+      properties:
+        subtotal:
+          type: number
+          example: 40.00
+        discountCode:
+          type: string
+          nullable: true
+          example: "REMSEYTHAGOAT"
+        discountName:
+          type: string
+          nullable: true
+          example: "YearUp Student Discount"
+        discountRate:
+          type: number
+          nullable: true
+          example: 0.15
+        discountAmount:
+          type: number
+          example: 6.00
+        shippingRegion:
+          type: string
+          nullable: true
+          example: "Home orbit"
+        shippingAmount:
+          type: number
+          nullable: true
+          example: 3.99
+        total:
+          type: number
+          example: 37.99
+
     OrderLineItem:
       type: object
       properties:
@@ -868,14 +902,46 @@ paths:
 
   # ========== ORDERS ==========
 
+  /orders/quote:
+    get:
+      tags: [Orders]
+      summary: Price the cart before checkout
+      description: Returns the subtotal, discount, shipping and total for the signed-in user's cart without placing an order.
+      operationId: quoteOrder
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: query
+          required: false
+          description: Discount code. An unknown code is ignored, and the discount fields come back null.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The price of the current cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderQuote'
+        '401':
+          description: Unauthorized - must be logged in
+
   /orders:
     post:
       tags: [Orders]
       summary: Checkout - create order from cart
-      description: Creates an order with shipping details from the signed-in user's profile. Saves one order line per cart item and clears the cart in the same transaction. This endpoint has no request body.
+      description: Creates an order with shipping details from the signed-in user's profile. Shipping is charged by the region of the profile's state. Saves one order line per cart item and clears the cart in the same transaction. This endpoint has no request body.
       operationId: checkout
       security:
         - bearerAuth: []
+      parameters:
+        - name: code
+          in: query
+          required: false
+          description: Discount code to take off the item prices
+          schema:
+            type: string
       responses:
         '201':
           description: The saved order after checkout
@@ -884,6 +950,6 @@ paths:
               schema:
                 $ref: '#/components/schemas/Order'
         '400':
-          description: The cart is empty or the signed-in user has no profile
+          description: The cart is empty, the profile is missing or has no state, or the discount code is unknown
         '401':
           description: Unauthorized - must be logged in

@@ -16,20 +16,53 @@ public class OrderService
     private final OrderLineItemRepository orderLineItemRepository;
     private final ShoppingCartService shoppingCartService;
     private final ProfileService profileService;
+    private final ShippingService shippingService;
+    private final DiscountService discountService;
 
     public OrderService(OrderRepository orderRepository,
                         OrderLineItemRepository orderLineItemRepository,
                         ShoppingCartService shoppingCartService,
-                        ProfileService profileService)
+                        ProfileService profileService,
+                        ShippingService shippingService,
+                        DiscountService discountService)
     {
         this.orderRepository = orderRepository;
         this.orderLineItemRepository = orderLineItemRepository;
         this.shoppingCartService = shoppingCartService;
         this.profileService = profileService;
+        this.shippingService = shippingService;
+        this.discountService = discountService;
+    }
+
+    // Prices the current cart without placing the order
+    public OrderQuote quote(int userId, String discountCode)
+    {
+        ShoppingCart cart = shoppingCartService.getByUserId(userId);
+        BigDecimal subtotal = cart.getTotal();
+
+        Discount discount = discountService.findByCode(discountCode).orElse(null);
+        if (discount != null) {
+            applyDiscount(cart, discount);
+        }
+        BigDecimal itemsTotal = cart.getTotal();
+
+        Profile profile = profileService.getByUserId(userId);
+        ShippingRate shipping = profile == null ? null
+                : shippingService.findRate(profile.getState()).orElse(null);
+
+        return new OrderQuote(
+                subtotal,
+                discount == null ? null : discount.code(),
+                discount == null ? null : discount.name(),
+                discount == null ? null : discount.rate(),
+                subtotal.subtract(itemsTotal),
+                shipping == null ? null : shipping.region(),
+                shipping == null ? null : shipping.amount(),
+                shipping == null ? itemsTotal : itemsTotal.add(shipping.amount()));
     }
 
     @Transactional
-    public Order checkout(int userId)
+    public Order checkout(int userId, String discountCode)
     {
         ShoppingCart cart = shoppingCartService.getForCheckout(userId);
 
@@ -43,6 +76,17 @@ public class OrderService
             throw new IllegalStateException("A profile is required for checkout");
         }
 
+        // No code is fine, but a wrong code should not quietly charge full price
+        Discount discount = null;
+        if (discountCode != null && !discountCode.isBlank()) {
+            discount = discountService.findByCode(discountCode)
+                    .orElseThrow(() -> new IllegalStateException("Unknown discount code"));
+            applyDiscount(cart, discount);
+        }
+
+        ShippingRate shipping = shippingService.findRate(profile.getState())
+                .orElseThrow(() -> new IllegalStateException("A shipping state is required for checkout"));
+
         LocalDateTime orderDate = LocalDateTime.now();
         Order order = new Order(
                 userId,
@@ -51,7 +95,7 @@ public class OrderService
                 profile.getCity(),
                 profile.getState(),
                 profile.getZip(),
-                BigDecimal.ZERO);
+                shipping.amount());
         Order savedOrder = orderRepository.save(order);
 
         for (ShoppingCartItem cartItem : cart.getItems().values())
@@ -67,5 +111,12 @@ public class OrderService
         shoppingCartService.clearCart(userId);
 
         return savedOrder;
+    }
+
+    private void applyDiscount(ShoppingCart cart, Discount discount)
+    {
+        for (ShoppingCartItem item : cart.getItems().values()) {
+            item.setDiscountPercent(discount.rate());
+        }
     }
 }
