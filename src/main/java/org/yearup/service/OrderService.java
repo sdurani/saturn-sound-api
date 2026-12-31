@@ -124,7 +124,7 @@ public class OrderService
     {
         List<OrderDetails> history = new ArrayList<>();
 
-        for (Order order : orderRepository.findByUserIdOrderByDateDesc(userId)) {
+        for (Order order : orderRepository.findByUserIdOrderByDateDescOrderIdDesc(userId)) {
             OrderDetails details = buildDetails(order);
             history.add(details);
         }

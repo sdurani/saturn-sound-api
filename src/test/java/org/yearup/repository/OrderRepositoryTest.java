@@ -57,7 +57,7 @@ class OrderRepositoryTest
     }
 
     @Test
-    void findByUserIdOrderByDateDesc_shouldReturnOnlyThatUsersOrdersNewestFirst()
+    void findByUserIdOrderByDateDescOrderIdDesc_shouldReturnOnlyThatUsersOrdersNewestFirst()
     {
         // arrange
         int userId = saveUser("history-test-user");
@@ -67,12 +67,29 @@ class OrderRepositoryTest
         saveOrder(otherUserId, LocalDateTime.of(2026, 12, 25, 10, 0));
 
         // act
-        List<Order> actual = orderRepository.findByUserIdOrderByDateDesc(userId);
+        List<Order> actual = orderRepository.findByUserIdOrderByDateDescOrderIdDesc(userId);
 
         // assert
         assertEquals(2, actual.size());
         assertEquals(newer.getOrderId(), actual.get(0).getOrderId());
         assertEquals(older.getOrderId(), actual.get(1).getOrderId());
+    }
+
+    @Test
+    void findByUserIdOrderByDateDescOrderIdDesc_whenDatesMatch_shouldPutTheHigherIdFirst()
+    {
+        // arrange
+        int userId = saveUser("tie-test-user");
+        LocalDateTime sameTime = LocalDateTime.of(2026, 12, 20, 10, 0);
+        Order first = saveOrder(userId, sameTime);
+        Order second = saveOrder(userId, sameTime);
+
+        // act
+        List<Order> actual = orderRepository.findByUserIdOrderByDateDescOrderIdDesc(userId);
+
+        // assert
+        assertEquals(second.getOrderId(), actual.get(0).getOrderId());
+        assertEquals(first.getOrderId(), actual.get(1).getOrderId());
     }
 
     @Test

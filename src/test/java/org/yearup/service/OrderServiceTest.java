@@ -299,7 +299,7 @@ class OrderServiceTest
     {
         // arrange
         int userId = 3;
-        when(orderRepository.findByUserIdOrderByDateDesc(userId)).thenReturn(List.of());
+        when(orderRepository.findByUserIdOrderByDateDescOrderIdDesc(userId)).thenReturn(List.of());
 
         // act
         List<OrderDetails> actual = orderService.getHistory(userId);
