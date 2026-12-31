@@ -78,6 +78,20 @@ public class ShoppingCartController
         return ResponseEntity.ok(cart);
     }
 
+    @DeleteMapping("products/{productId}")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ShoppingCart> removeProduct(@PathVariable int productId, Principal principal)
+    {
+        int userId = getCurrentUserId(principal);
+        ShoppingCart cart = shoppingCartService.removeProduct(userId, productId);
+
+        if (cart == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+
+        return ResponseEntity.ok(cart);
+    }
+
     @DeleteMapping
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ShoppingCart> clearCart(Principal principal)

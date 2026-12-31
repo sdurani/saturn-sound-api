@@ -104,6 +104,19 @@ public class ShoppingCartService
     }
 
     @Transactional
+    public ShoppingCart removeProduct(int userId, int productId)
+    {
+        CartItem row = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
+
+        if (row == null) {
+            return null;
+        }
+
+        shoppingCartRepository.delete(row);
+        return getByUserId(userId);
+    }
+
+    @Transactional
     public ShoppingCart updateQuantity(int userId, int productId, int quantity)
     {
         CartItem row = shoppingCartRepository.findByUserIdAndProductId(userId, productId);

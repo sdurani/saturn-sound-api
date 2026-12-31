@@ -794,6 +794,33 @@ paths:
         '404':
           description: Product not in the signed-in user's cart
 
+    delete:
+      tags: [Shopping Cart]
+      summary: Remove product from cart
+      description: Removes a product from the signed-in user's cart, whatever its quantity, and returns the full updated cart.
+      operationId: removeProductFromCart
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          description: ID of the product to remove
+          schema:
+            type: integer
+          example: 15
+      responses:
+        '200':
+          description: The remaining cart items with recalculated totals
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShoppingCart'
+        '401':
+          description: Unauthorized - must be logged in
+        '404':
+          description: Product not in the signed-in user's cart
+
   # ========== PROFILE ==========
 
   /profile:

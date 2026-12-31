@@ -160,6 +160,52 @@ class ShoppingCartServiceTest
     }
 
     @Test
+    void removeProduct_whenProductIsInCart_shouldDeleteItAndReturnTheRemainingItems()
+    {
+        // arrange
+        int userId = 3;
+        CartItem removedRow = new CartItem();
+        removedRow.setUserId(userId);
+        removedRow.setProductId(8);
+        removedRow.setQuantity(2);
+
+        CartItem remainingRow = new CartItem();
+        remainingRow.setUserId(userId);
+        remainingRow.setProductId(10);
+        remainingRow.setQuantity(1);
+
+        Product cd = new Product(10, "Demo CD", new BigDecimal("8.00"),
+                2, "", "Jazz", 10, false, "");
+
+        when(shoppingCartRepository.findByUserIdAndProductId(userId, 8)).thenReturn(removedRow);
+        when(shoppingCartRepository.findByUserId(userId)).thenReturn(List.of(remainingRow));
+        when(productService.getById(10)).thenReturn(cd);
+
+        // act
+        ShoppingCart actual = shoppingCartService.removeProduct(userId, 8);
+
+        // assert
+        verify(shoppingCartRepository).delete(removedRow);
+        assertEquals(1, actual.getItems().size());
+        assertEquals(cd, actual.get(10).getProduct());
+        assertEquals(new BigDecimal("8.00"), actual.getTotal());
+    }
+
+    @Test
+    void removeProduct_whenProductIsNotInCart_shouldLeaveCartUntouched()
+    {
+        // arrange
+        when(shoppingCartRepository.findByUserIdAndProductId(3, 9999)).thenReturn(null);
+
+        // act
+        ShoppingCart actual = shoppingCartService.removeProduct(3, 9999);
+
+        // assert
+        assertNull(actual);
+        verify(shoppingCartRepository, never()).delete(any());
+    }
+
+    @Test
     void clearCart_shouldDeleteTheUsersItemsAndReturnAnEmptyCart()
     {
         // arrange
