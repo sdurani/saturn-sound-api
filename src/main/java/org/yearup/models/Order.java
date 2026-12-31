@@ -19,7 +19,7 @@ public class Order {
     @Column(name = "date", nullable = false)
     private LocalDateTime date;
 
-    @Column(name = "address", nullable = false, length = 100)
+    @Column(name = "address", nullable = false, length = 200)
     private String address;
 
     @Column(name = "city", nullable = false, length = 50)

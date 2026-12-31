@@ -148,22 +148,25 @@ class OrderServiceTest
     }
 
     @Test
-    void checkout_whenStateIsMissing_shouldStopBeforeSaving()
+    void checkout_whenAddressIsIncomplete_shouldStopBeforeSaving()
     {
         // arrange
         int userId = 3;
         ShoppingCart cart = new ShoppingCart();
         cart.add(cartItem(8, "Demo LP", "12.50", 1));
 
+        Profile profile = new Profile();
+        profile.setState("TX");
+
         when(shoppingCartService.getForCheckout(userId)).thenReturn(cart);
-        when(profileService.getByUserId(userId)).thenReturn(new Profile());
+        when(profileService.getByUserId(userId)).thenReturn(profile);
 
         // act
         IllegalStateException exception = assertThrows(
                 IllegalStateException.class, () -> orderService.checkout(userId, null));
 
         // assert
-        assertEquals("A shipping state is required for checkout", exception.getMessage());
+        assertEquals("A full shipping address is required for checkout", exception.getMessage());
         verifyNoInteractions(orderRepository, orderLineItemRepository);
         verify(shoppingCartService, never()).clearCart(userId);
     }
@@ -177,7 +180,10 @@ class OrderServiceTest
         cart.add(cartItem(8, "Demo LP", "12.50", 2));
 
         Profile profile = new Profile();
+        profile.setAddress("123 Test Street");
+        profile.setCity("Dallas");
         profile.setState("TX");
+        profile.setZip("75051");
 
         Order savedOrder = mock(Order.class);
         when(shoppingCartService.getForCheckout(userId)).thenReturn(cart);

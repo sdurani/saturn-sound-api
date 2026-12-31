@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 @Service
 public class OrderService
@@ -90,8 +91,11 @@ public class OrderService
             applyDiscount(cart, discount);
         }
 
-        ShippingRate shipping = shippingService.findRate(profile.getState())
-                .orElseThrow(() -> new IllegalStateException("A shipping state is required for checkout"));
+        if (!hasFullAddress(profile)) {
+            throw new IllegalStateException("A full shipping address is required for checkout");
+        }
+
+        ShippingRate shipping = shippingService.findRate(profile.getState()).orElseThrow();
 
         LocalDateTime orderDate = LocalDateTime.now();
         Order order = new Order(
@@ -152,6 +156,13 @@ public class OrderService
     }
 
     // HELPER METHODS
+
+    // An order can only ship to an address with a street, city, state and zip
+    private boolean hasFullAddress(Profile profile)
+    {
+        return Stream.of(profile.getAddress(), profile.getCity(), profile.getState(), profile.getZip())
+                .noneMatch(part -> part == null || part.isBlank());
+    }
 
     // Adds the items and totals to a saved order
     private OrderDetails buildDetails(Order order)
