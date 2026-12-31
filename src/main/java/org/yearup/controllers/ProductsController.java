@@ -1,5 +1,6 @@
 package org.yearup.controllers;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -85,7 +86,17 @@ public class ProductsController
         if (productService.getById(id) == null)
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
 
-        productService.delete(id);
+        try
+        {
+            productService.delete(id);
+        }
+        catch (DataIntegrityViolationException exception)
+        {
+            // MySQL blocks the deletion while a cart or a past order still uses this product
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Product is in a cart or a past order", exception);
+        }
+
         return ResponseEntity.noContent().build();
     }
 }
